@@ -24,6 +24,8 @@ using Franklin
 Franklin.optimize(prerender = false, minify = false)   # 输出到 __site/
 ```
 
+`config.md` 里 `@def prepath = ""` 保持为空：站点是用户主页型 Pages，挂在域名根目录。若哪天换成项目型仓库，`prepath` 要改成仓库名，否则站内链接会 404。
+
 ## 目录结构
 
 ```
@@ -68,7 +70,19 @@ _libs/highlight/       highlight.js 与 Julia 语法包
 
 ## 部署
 
-推送到 `main` 分支，GitHub Actions 自动构建并发布。首次使用需要在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
+线上地址 <https://liuqiran770.github.io/>。
 
-本项目发布在仓库 `liuqiran770.github.io`，是「用户主页型 Pages」，线上地址是 <https://liuqiran770.github.io/>。
-这种仓库名要求站点就在域名根目录，所以 `config.md` 里 `@def prepath = ""` 保持为空；如果哪天改成别的仓库名（项目型 Pages），就要把 `prepath` 设成仓库名，否则站内链接会 404。
+仓库是 `liuqiran770.github.io`（用户主页型 Pages），分两条分支：
+
+- `main` 放源码（Markdown、`_layout`、`_css`、`utils.jl`）
+- `gh-pages` 放构建产物 `__site`，GitHub Pages 从这条分支发布
+
+改完内容后执行一条命令即可上线：
+
+```powershell
+.\publish.ps1 -Token ghp_xxxxxxxx
+```
+
+脚本会重新构建、把 `__site` 推到 `gh-pages`（带 `.nojekyll`，避免 Jekyll 处理），Pages 随后自动重新发布。
+
+> 若想改成“push 到 main 就自动构建”，需要给 GitHub 令牌加上 `workflow` 权限，然后把 `.github/workflows/deploy.yml` 加回仓库，并在 Settings → Pages 里把 Source 切成 **GitHub Actions**。当前使用的令牌没有 `workflow` 权限，所以先走上面的脚本发布。
