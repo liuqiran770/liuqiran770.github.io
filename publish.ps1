@@ -17,6 +17,15 @@ param(
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
+# 找 git（PATH 里没有时退回默认安装路径）
+$gitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $gitExe) {
+    foreach ($p in @("C:\Program Files\Git\cmd\git.exe", "C:\Program Files (x86)\Git\cmd\git.exe")) {
+        if (Test-Path $p) { $gitExe = $p; break }
+    }
+}
+if (-not $gitExe) { throw "找不到 git.exe，请先安装 Git 或把 git 加进 PATH" }
+
 Write-Host "==> 构建站点"
 Push-Location $root
 & $Julia --project="$JuliaEnv" -e "using Franklin; Franklin.optimize(prerender = false, minify = false)"
@@ -37,15 +46,15 @@ New-Item -ItemType File -Path (Join-Path $stage ".nojekyll") -Force | Out-Null
 Write-Host "==> 提交并推送 gh-pages"
 Push-Location $stage
 try {
-    git init -q -b gh-pages
-    git config user.name "刘启然"
-    git config user.email "liuqiran770@users.noreply.github.com"
-    git add -A
-    git commit -q -m "构建产物：$(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+    & $gitExe init -q -b gh-pages
+    & $gitExe config user.name "刘启然"
+    & $gitExe config user.email "liuqiran770@users.noreply.github.com"
+    & $gitExe add -A
+    & $gitExe commit -q -m "构建产物：$(Get-Date -Format 'yyyy-MM-dd HH:mm')"
 
     if ($Token) {
         $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$Token"))
-        git -c "http.extraheader=AUTHORIZATION: basic $b64" push "$Repo" "HEAD:gh-pages" --force
+        & $gitExe -c "http.extraheader=AUTHORIZATION: basic $b64" push "$Repo" "HEAD:gh-pages" --force
     }
     else {
         git push "$Repo" "HEAD:gh-pages" --force
