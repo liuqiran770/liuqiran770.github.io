@@ -1,0 +1,7 @@
+__site/
+.cache/
+node_modules/
+.DS_Store
+*.jl.cov
+*.jl.mem
+Manifest.toml

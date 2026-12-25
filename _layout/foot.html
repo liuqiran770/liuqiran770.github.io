@@ -1,0 +1,56 @@
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <div class="footer-hero">
+        <h2>联系</h2>
+        <span class="rule"></span>
+        <span class="footer-num">05</span>
+      </div>
+      <p class="footer-text">课程作业交流、代码问题或站点勘误，欢迎通过 GitHub 联系——在主页留言，或到相关仓库提 issue。</p>
+      <a class="btn-primary" href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a>
+    </div>
+    <div class="meta">
+      <div class="meta-row">
+        <div class="meta-key">单位</div>
+        <div class="meta-val">山东财经大学 会计学院 · 中国济南</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">CODE</div>
+        <div class="meta-val"><a href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a></div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">方向</div>
+        <div class="meta-val">智能会计 · 财务机器人 · 会计数据分析</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 刘启然</span>
+    <span>用 Julia + Franklin.jl 构建 · 纯静态站点</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('themeToggle');
+    var root = document.documentElement;
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+    }
+    var here = location.pathname.replace(/index\.html$/, '');
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      if (a.pathname.replace(/index\.html$/, '') === here) { a.classList.add('active'); }
+    });
+    window.addEventListener('load', function () {
+      if (window.hljs) { hljs.highlightAll(); }
+    });
+  })();
+</script>
+</body>
+</html>
