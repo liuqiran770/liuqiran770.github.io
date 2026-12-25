@@ -1,0 +1,4 @@
+missing == missing        → missing
+isequal(missing, missing)  → true
+all([true, missing])       → missing
+any([true, missing])       → true

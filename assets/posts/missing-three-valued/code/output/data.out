@@ -1,0 +1,2 @@
+sum：missing
+逐项比较：Union{Missing, Bool}[1, missing, 0, 1]

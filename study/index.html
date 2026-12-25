@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学习 · 刘启然</title>
+  <meta name="description" content="刘启然 · 山东财经大学会计学院智能会计班。用 Julia、Python 与财务机器人处理会计数据。">
+  <meta name="author" content="刘启然">
+  <meta property="og:title" content="学习 · 刘启然">
+  <meta property="og:type" content="website">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c8322a'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' fill='%23faf7f2' text-anchor='middle'%3E刘%3C/text%3E%3C/svg%3E">
+  <script defer src="/libs/highlight/highlight.min.js"></script>
+  <script defer src="/libs/highlight/julia.min.js"></script>
+  <link rel="stylesheet" href="/css/hljs-theme.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">刘启然</a>
+    <nav class="nav">
+      <a href="/">关于</a>
+      <a href="/study/">学习</a>
+      <a href="/projects/">项目</a>
+      <a href="/interests/">兴趣</a>
+      <a href="/blog/">Julia 笔记</a>
+    </nav>
+    <div class="header-tools">
+      <a class="btn-gh" href="https://github.com/liuqiran770" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="franklin-content"><div class="hero"><h1>学习</h1><span class="rule"></span><span class="hero-num">02</span></div>
+
+<p>会计是本行，编程是工具。下面是我在课上和课后真正在推进的几件事，按「在学」和「在用」分开写。</p>
+<h2 id="在学的课程"><a href="#在学的课程" class="header-anchor">在学的课程</a></h2>
+<table><tr><th align="right">类别</th><th align="right">课程</th><th align="right">关注的内容</th></tr><tr><td align="right">会计</td><td align="right">中级财务会计 · 成本会计</td><td align="right">约当产量、成本项目分配、不可修复废品损失与凭证处理</td></tr><tr><td align="right">审计</td><td align="right">审计学</td><td align="right">审计程序、认定层次与信息化审计的基本逻辑</td></tr><tr><td align="right">决策</td><td align="right">管理预测与决策</td><td align="right">定性预测、回归、时间序列、灰色系统、马尔柯夫链</td></tr><tr><td align="right">税务</td><td align="right">税法</td><td align="right">增值税一般计税与简易计税、附加税费、申报表勾稽</td></tr></table>
+<h2 id="在用的工具"><a href="#在用的工具" class="header-anchor">在用的工具</a></h2>
+<ul>
+<li><p><strong>Julia</strong>：数值计算与数据清洗，做可复现的会计实验；本站在用它的 Franklin.jl 生成。</p>
+</li>
+<li><p><strong>Python</strong>：pandas 处理明细账与发票流水，matplotlib 出图。</p>
+</li>
+<li><p><strong>Power Automate Desktop</strong>：桌面端流程自动化，读 Excel、逐行核对、生成凭证与申报表。</p>
+</li>
+<li><p><strong>Excel / Power Query</strong>：核对与透视，最后的交付格式还是表格最实用。</p>
+</li>
+</ul>
+<h2 id="正在补的三块"><a href="#正在补的三块" class="header-anchor">正在补的三块</a></h2>
+<ol>
+<li><p>Julia 的类型系统与多重分派——它比 <code>if</code> 分支更接近会计里「同一件事、不同口径」的表达方式；</p>
+</li>
+<li><p>多准则决策方法（AHP、熵权法、TOPSIS、BWM）的权重求解与排序一致性；</p>
+</li>
+<li><p>财务机器人的异常处理：金额异常、发票号重复、客户归属不符该怎样被拦住。</p>
+</li>
+</ol>
+<blockquote>
+<p>学习笔记散落在「Julia 笔记」里，写得不系统，但每条都跑过。</p>
+</blockquote>
+</div></main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <div class="footer-hero">
+        <h2>联系</h2>
+        <span class="rule"></span>
+        <span class="footer-num">05</span>
+      </div>
+      <p class="footer-text">课程作业交流、代码问题或站点勘误，欢迎通过 GitHub 联系——在主页留言，或到相关仓库提 issue。</p>
+      <a class="btn-primary" href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a>
+    </div>
+    <div class="meta">
+      <div class="meta-row">
+        <div class="meta-key">单位</div>
+        <div class="meta-val">山东财经大学 会计学院 · 中国济南</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">CODE</div>
+        <div class="meta-val"><a href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a></div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">方向</div>
+        <div class="meta-val">智能会计 · 财务机器人 · 会计数据分析</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 刘启然</span>
+    <span>用 Julia + Franklin.jl 构建 · 纯静态站点</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('themeToggle');
+    var root = document.documentElement;
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+    }
+    var here = location.pathname.replace(/index\.html$/, '');
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      if (a.pathname.replace(/index\.html$/, '') === here) { a.classList.add('active'); }
+    });
+    window.addEventListener('load', function () {
+      if (window.hljs) { hljs.highlightAll(); }
+    });
+  })();
+</script>
+</body>
+</html>

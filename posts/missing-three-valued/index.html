@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>missing 的三值逻辑：会计数据清洗的语法陷阱 · 刘启然</title>
+  <meta name="description" content="刘启然 · 山东财经大学会计学院智能会计班。用 Julia、Python 与财务机器人处理会计数据。">
+  <meta name="author" content="刘启然">
+  <meta property="og:title" content="missing 的三值逻辑：会计数据清洗的语法陷阱 · 刘启然">
+  <meta property="og:type" content="website">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c8322a'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' fill='%23faf7f2' text-anchor='middle'%3E刘%3C/text%3E%3C/svg%3E">
+  <script defer src="/libs/highlight/highlight.min.js"></script>
+  <script defer src="/libs/highlight/julia.min.js"></script>
+  <link rel="stylesheet" href="/css/hljs-theme.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">刘启然</a>
+    <nav class="nav">
+      <a href="/">关于</a>
+      <a href="/study/">学习</a>
+      <a href="/projects/">项目</a>
+      <a href="/interests/">兴趣</a>
+      <a href="/blog/">Julia 笔记</a>
+    </nav>
+    <div class="header-tools">
+      <a class="btn-gh" href="https://github.com/liuqiran770" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="franklin-content"><div class="post-head">
+  <a class="post-back" href="/blog/">← Julia 笔记</a>
+  <div class="post-date">2026-12-25</div>
+  <div class="post-title">missing 的三值逻辑：会计数据清洗的语法陷阱</div>
+  <p class="post-sub">缺失值在比较与聚合中的传播规则，以及 coalesce / skipmissing 的正确用法。</p>
+</div>
+
+<p>明细账里总有空着的格子。Julia 把「没有值」表示成 <code>missing</code>，它不是 0，也不是 <code>null</code> 对象，而是一个让<strong>整条表达式一起变成 missing</strong> 的标记。会计数据最怕这个：合计栏莫名空白，你以为是公式错了，其实是某一行缺数。</p>
+<h2 id="缺失值会传染"><a href="#缺失值会传染" class="header-anchor">缺失值会「传染」</a></h2>
+<pre><code class="language-julia">balances &#61; &#91;1200.0, missing, 980.0, 1500.0&#93;
+
+println&#40;&quot;sum：&quot;, sum&#40;balances&#41;&#41;
+println&#40;&quot;逐项比较：&quot;, balances .&gt; 1000&#41;</code></pre><pre><code class="plaintext code-output">sum：missing
+逐项比较：Union{Missing, Bool}[1, missing, 0, 1]
+</code></pre>
+<p><code>sum</code> 返回 <code>missing</code> 而不是 3680——这是刻意的：总数确实算不出来，就不该给一个假装正确的数。</p>
+<h2 id="比较的结果有三种不是两种"><a href="#比较的结果有三种不是两种" class="header-anchor">比较的结果有三种，不是两种</a></h2>
+<p><code>missing</code> 参与比较时，结果还是 <code>missing</code>，因为它既不能说真也不能说假。</p>
+<table><tr><th align="right">表达式</th><th align="right">结果</th><th align="right">含义</th></tr><tr><td align="right"><code>missing &gt; 1000</code></td><td align="right"><code>missing</code></td><td align="right">不知道</td></tr><tr><td align="right"><code>missing &#61;&#61; missing</code></td><td align="right"><code>missing</code></td><td align="right">自己等于自己也不知道</td></tr><tr><td align="right"><code>isequal&#40;missing, missing&#41;</code></td><td align="right"><code>true</code></td><td align="right">要判断「是不是同一个缺失」用 <code>isequal</code></td></tr></table>
+<pre><code class="language-julia">println&#40;&quot;missing &#61;&#61; missing        → &quot;, missing &#61;&#61; missing&#41;
+println&#40;&quot;isequal&#40;missing, missing&#41;  → &quot;, isequal&#40;missing, missing&#41;&#41;
+println&#40;&quot;all&#40;&#91;true, missing&#93;&#41;       → &quot;, all&#40;&#91;true, missing&#93;&#41;&#41;
+println&#40;&quot;any&#40;&#91;true, missing&#93;&#41;       → &quot;, any&#40;&#91;true, missing&#93;&#41;&#41;</code></pre><pre><code class="plaintext code-output">missing == missing        → missing
+isequal(missing, missing)  → true
+all([true, missing])       → missing
+any([true, missing])       → true
+</code></pre>
+<p><code>any</code> 只要有一个 <code>true</code> 就能定案，所以返回 <code>true</code>；<code>all</code> 因为不知道那一项是真还是假，只能返回 <code>missing</code>。写校验规则时要特别小心这一点：<code>all&#40;x -&gt; x &gt; 0, 数组&#41;</code> 返回 <code>missing</code> 时条件并不成立，但也不会报错，流程会静默走偏。</p>
+<h2 id="三种正确的处理方式"><a href="#三种正确的处理方式" class="header-anchor">三种正确的处理方式</a></h2>
+<pre><code class="language-julia"># 1&#41; 跳过缺失值参与聚合
+println&#40;&quot;跳过缺失求和：&quot;, sum&#40;skipmissing&#40;balances&#41;&#41;&#41;
+println&#40;&quot;跳过缺失求均值：&quot;, sum&#40;skipmissing&#40;balances&#41;&#41; / count&#40;&#33;ismissing, balances&#41;&#41;
+
+# 2&#41; 用默认值填充（仅当 0 在业务上说得通）
+println&#40;&quot;填充为 0：&quot;, coalesce.&#40;balances, 0.0&#41;&#41;
+
+# 3&#41; 先把缺失行单独挑出来核对
+println&#40;&quot;缺失行数：&quot;, count&#40;ismissing, balances&#41;&#41;</code></pre><pre><code class="plaintext code-output">跳过缺失求和：3680.0
+跳过缺失求均值：1226.6666666666667
+填充为 0：[1200.0, 0.0, 980.0, 1500.0]
+缺失行数：1
+</code></pre>
+<p>这三步的顺序建议固定：<strong>先统计缺失、再决定填不填、最后才算指标</strong>。先 <code>sum</code> 再补数据，往往会得到一个看起来合理的错误数字。</p>
+<blockquote>
+<p><code>coalesce&#40;x, 0.0&#41;</code> 只在「0 和缺失含义相同」时才对。应收账款里 0 表示确认无余额，缺失表示还没核对——这两种情况绝不能混为一谈，混了就是对账永远对不平的根源。</p>
+</blockquote>
+</div></main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <div class="footer-hero">
+        <h2>联系</h2>
+        <span class="rule"></span>
+        <span class="footer-num">05</span>
+      </div>
+      <p class="footer-text">课程作业交流、代码问题或站点勘误，欢迎通过 GitHub 联系——在主页留言，或到相关仓库提 issue。</p>
+      <a class="btn-primary" href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a>
+    </div>
+    <div class="meta">
+      <div class="meta-row">
+        <div class="meta-key">单位</div>
+        <div class="meta-val">山东财经大学 会计学院 · 中国济南</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">CODE</div>
+        <div class="meta-val"><a href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a></div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">方向</div>
+        <div class="meta-val">智能会计 · 财务机器人 · 会计数据分析</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 刘启然</span>
+    <span>用 Julia + Franklin.jl 构建 · 纯静态站点</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('themeToggle');
+    var root = document.documentElement;
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+    }
+    var here = location.pathname.replace(/index\.html$/, '');
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      if (a.pathname.replace(/index\.html$/, '') === here) { a.classList.add('active'); }
+    });
+    window.addEventListener('load', function () {
+      if (window.hljs) { hljs.highlightAll(); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多重分派在会计场景的应用 · 刘启然</title>
+  <meta name="description" content="刘启然 · 山东财经大学会计学院智能会计班。用 Julia、Python 与财务机器人处理会计数据。">
+  <meta name="author" content="刘启然">
+  <meta property="og:title" content="多重分派在会计场景的应用 · 刘启然">
+  <meta property="og:type" content="website">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c8322a'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' fill='%23faf7f2' text-anchor='middle'%3E刘%3C/text%3E%3C/svg%3E">
+  <script defer src="/libs/highlight/highlight.min.js"></script>
+  <script defer src="/libs/highlight/julia.min.js"></script>
+  <link rel="stylesheet" href="/css/hljs-theme.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">刘启然</a>
+    <nav class="nav">
+      <a href="/">关于</a>
+      <a href="/study/">学习</a>
+      <a href="/projects/">项目</a>
+      <a href="/interests/">兴趣</a>
+      <a href="/blog/">Julia 笔记</a>
+    </nav>
+    <div class="header-tools">
+      <a class="btn-gh" href="https://github.com/liuqiran770" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="franklin-content"><div class="post-head">
+  <a class="post-back" href="/blog/">← Julia 笔记</a>
+  <div class="post-date">2026-12-25</div>
+  <div class="post-title">多重分派在会计场景的应用</div>
+  <p class="post-sub">用折旧方法与报表口径两个例子，看 Julia 如何按类型组合选择方法。</p>
+</div>
+
+<p>会计里最常见的一类麻烦是：<strong>同一件事，算法不止一种</strong>。折旧可以按直线法、双倍余额递减法算；报送口径又分年度、月度。传统写法要么是一串 <code>if</code>，要么给每种组合建一个类。Julia 的做法是多重分派（multiple dispatch）——方法由<strong>所有参数的类型</strong>共同决定。</p>
+<p>下面每个代码块都会在构建本站时真实执行。</p>
+<h2 id="先定义折旧方法这个家族"><a href="#先定义折旧方法这个家族" class="header-anchor">先定义「折旧方法」这个家族</a></h2>
+<pre><code class="language-julia">abstract type DepMethod end
+
+struct StraightLine &lt;: DepMethod
+    cost::Float64
+    residual::Float64
+    life::Int
+end
+
+struct DoubleDeclining &lt;: DepMethod
+    cost::Float64
+    residual::Float64
+    life::Int
+end
+
+println&#40;&quot;两种方法都是 DepMethod 的子类型：&quot;,
+        StraightLine &lt;: DepMethod &amp;&amp; DoubleDeclining &lt;: DepMethod&#41;</code></pre><pre><code class="plaintext code-output">两种方法都是 DepMethod 的子类型：true
+</code></pre>
+<p>抽象类型 <code>DepMethod</code> 只声明「有这么一类东西」，具体参数放在两个结构体里。字段相同，但它们是不同类型——这正是分派能生效的前提。</p>
+<h2 id="再定义口径然后写组合"><a href="#再定义口径然后写组合" class="header-anchor">再定义「口径」，然后写组合</a></h2>
+<pre><code class="language-julia">abstract type Period end
+struct Annual  &lt;: Period end
+struct Monthly &lt;: Period end
+
+# 直线法：年折旧额 &#61;（原值 − 净残值）/ 使用年限
+depreciation&#40;m::StraightLine, ::Annual&#41;  &#61; &#40;m.cost - m.residual&#41; / m.life
+depreciation&#40;m::StraightLine, ::Monthly&#41; &#61; depreciation&#40;m, Annual&#40;&#41;&#41; / 12
+
+# 双倍余额递减法：首年年折旧额 &#61; 2 / 使用年限 × 原值
+depreciation&#40;m::DoubleDeclining, ::Annual&#41;  &#61; 2 / m.life * m.cost
+depreciation&#40;m::DoubleDeclining, ::Monthly&#41; &#61; depreciation&#40;m, Annual&#40;&#41;&#41; / 12
+
+println&#40;&quot;depreciation 已注册方法数：&quot;, length&#40;methods&#40;depreciation&#41;&#41;&#41;</code></pre><pre><code class="plaintext code-output">depreciation 已注册方法数：4
+</code></pre>
+<p>四个方法，对应「两种方法 × 两种口径」的四格。注意第二、四个方法内部直接调用 <code>Annual</code> 版本——<strong>分派在函数内部照样生效</strong>，不需要手写 <code>if isa&#40;m, ...&#41;</code>。</p>
+<h2 id="调用时不用传方法名"><a href="#调用时不用传方法名" class="header-anchor">调用时不用传方法名</a></h2>
+<pre><code class="language-julia">a &#61; StraightLine&#40;120_000.0, 6_000.0, 5&#41;      # 原值 12 万，净残值 6 千，5 年
+b &#61; DoubleDeclining&#40;120_000.0, 6_000.0, 5&#41;
+
+for &#40;label, m&#41; in &#40;&quot;直线法&quot; &#61;&gt; a, &quot;双倍余额递减法&quot; &#61;&gt; b&#41;
+    y  &#61; depreciation&#40;m, Annual&#40;&#41;&#41;
+    mo &#61; depreciation&#40;m, Monthly&#40;&#41;&#41;
+    println&#40;label, &quot;：年折旧 &quot;, round&#40;y; digits &#61; 2&#41;, &quot; 元，月折旧 &quot;, round&#40;mo; digits &#61; 2&#41;, &quot; 元&quot;&#41;
+end</code></pre><pre><code class="plaintext code-output">直线法：年折旧 22800.0 元，月折旧 1900.0 元
+双倍余额递减法：年折旧 48000.0 元，月折旧 4000.0 元
+</code></pre>
+<p>调用方只写 <code>depreciation&#40;m, 口径&#41;</code>，选哪个方法由 <code>m</code> 和口径的真实类型决定。这一点在批量处理时特别省事——把一批资产放进数组，循环里不需要任何分支。</p>
+<h2 id="加一种口径不用改任何旧代码"><a href="#加一种口径不用改任何旧代码" class="header-anchor">加一种口径，不用改任何旧代码</a></h2>
+<pre><code class="language-julia">struct SemiAnnual &lt;: Period end
+depreciation&#40;m::StraightLine, ::SemiAnnual&#41; &#61; depreciation&#40;m, Annual&#40;&#41;&#41; / 2
+
+println&#40;&quot;直线法 半年折旧：&quot;, depreciation&#40;a, SemiAnnual&#40;&#41;&#41;, &quot; 元&quot;&#41;
+println&#40;&quot;depreciation 现有方法数：&quot;, length&#40;methods&#40;depreciation&#41;&#41;&#41;</code></pre><pre><code class="plaintext code-output">直线法 半年折旧：11400.0 元
+depreciation 现有方法数：5
+</code></pre>
+<p>只新增了一个类型和一行方法，原来四个方法一个字都没动。对会计系统来说这很实用：准则变了、口径多了，改动范围是可预期的，不用去翻旧函数里藏着的 <code>elseif</code>。</p>
+<blockquote>
+<p>提醒一句：分派不是万能的。当「选择」依赖的是数据内容而不是数据类型（比如按金额区间判断），还是老老实实写条件分支。分派解决的是<strong>类型组合</strong>的爆炸，不是所有逻辑的爆炸。</p>
+</blockquote>
+</div></main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <div class="footer-hero">
+        <h2>联系</h2>
+        <span class="rule"></span>
+        <span class="footer-num">05</span>
+      </div>
+      <p class="footer-text">课程作业交流、代码问题或站点勘误，欢迎通过 GitHub 联系——在主页留言，或到相关仓库提 issue。</p>
+      <a class="btn-primary" href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a>
+    </div>
+    <div class="meta">
+      <div class="meta-row">
+        <div class="meta-key">单位</div>
+        <div class="meta-val">山东财经大学 会计学院 · 中国济南</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">CODE</div>
+        <div class="meta-val"><a href="https://github.com/liuqiran770" target="_blank" rel="noopener">github.com/liuqiran770</a></div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">方向</div>
+        <div class="meta-val">智能会计 · 财务机器人 · 会计数据分析</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 刘启然</span>
+    <span>用 Julia + Franklin.jl 构建 · 纯静态站点</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('themeToggle');
+    var root = document.documentElement;
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+      });
+    }
+    var here = location.pathname.replace(/index\.html$/, '');
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      if (a.pathname.replace(/index\.html$/, '') === here) { a.classList.add('active'); }
+    });
+    window.addEventListener('load', function () {
+      if (window.hljs) { hljs.highlightAll(); }
+    });
+  })();
+</script>
+</body>
+</html>
